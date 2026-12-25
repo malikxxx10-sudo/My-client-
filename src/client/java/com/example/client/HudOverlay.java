@@ -2,6 +2,7 @@ package com.example.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
@@ -56,7 +57,7 @@ final class HudOverlay {
                         lines.add(String.format("REACH  %.1fm", player.distanceTo(entityHit.getEntity())));
                     }
                 }
-                case ARMOR -> lines.add("ARMOR  " + armorSummary(player.getArmorSlots()));
+                case ARMOR -> lines.add("ARMOR  " + armorSummary(armorItems(player)));
                 case POTIONS -> lines.add("EFFECTS  " + player.getActiveEffects().size());
                 case ARROWS -> lines.add("ARROWS  " + ClientModules.arrowCount(client));
                 case BLOCKS -> lines.add("BLOCKS  " + ClientModules.blockCount(client));
@@ -79,8 +80,8 @@ final class HudOverlay {
                 case SPEED -> lines.add(String.format("SPEED  %.1fm/s",
                         player.getDeltaMovement().horizontalDistance() * 20.0));
                 case BIOME -> lines.add("BIOME  " + player.level().getBiome(player.blockPosition())
-                        .unwrapKey().map(key -> key.location().getPath()).orElse("unknown"));
-                case ARMOR_DURABILITY -> lines.add("DURABILITY  " + durabilitySummary(player.getArmorSlots()));
+                        .unwrapKey().map(Object::toString).orElse("unknown"));
+                case ARMOR_DURABILITY -> lines.add("DURABILITY  " + durabilitySummary(armorItems(player)));
                 case SESSION_TIME -> lines.add("SESSION  " + (System.currentTimeMillis() - SESSION_START) / 60_000 + "m");
                 case COMPASS -> lines.add("COMPASS  " + player.getDirection().getName().toUpperCase());
                 case MEMORY -> lines.add("MEMORY  " + (Runtime.getRuntime().totalMemory()
@@ -118,6 +119,14 @@ final class HudOverlay {
             }
         }
         return equipped + "/4";
+    }
+
+    private static List<ItemStack> armorItems(net.minecraft.client.player.LocalPlayer player) {
+        return List.of(
+                player.getItemBySlot(EquipmentSlot.HEAD),
+                player.getItemBySlot(EquipmentSlot.CHEST),
+                player.getItemBySlot(EquipmentSlot.LEGS),
+                player.getItemBySlot(EquipmentSlot.FEET));
     }
 
     private static String durabilitySummary(Iterable<ItemStack> armor) {
